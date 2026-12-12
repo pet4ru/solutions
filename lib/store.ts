@@ -2,13 +2,14 @@ import { randomUUID } from 'node:crypto';
 import { ensureDb, pool } from './db';
 import type { Message, Post } from './types';
 
-const POST_COLUMNS = 'id, title, body, author, created_at';
+const POST_COLUMNS = 'id, title, body, author, is_draft, created_at';
 const MESSAGE_COLUMNS = 'id, author, text, created_at';
 
-export async function listPosts(): Promise<Post[]> {
+export async function listPosts(includeDrafts = false): Promise<Post[]> {
   await ensureDb();
+  const filter = includeDrafts ? '' : 'WHERE is_draft = false';
   const { rows } = await pool.query(
-    `SELECT ${POST_COLUMNS} FROM posts ORDER BY created_at DESC`
+    `SELECT ${POST_COLUMNS} FROM posts ${filter} ORDER BY created_at DESC`
   );
   return rows as Post[];
 }
@@ -26,13 +27,14 @@ export async function createPost(input: {
   title: string;
   body: string;
   author: string;
+  is_draft?: boolean;
 }): Promise<Post> {
   await ensureDb();
   const { rows } = await pool.query(
-    `INSERT INTO posts (id, title, body, author)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO posts (id, title, body, author, is_draft)
+     VALUES ($1, $2, $3, $4, $5)
      RETURNING ${POST_COLUMNS}`,
-    [randomUUID(), input.title, input.body, input.author]
+    [randomUUID(), input.title, input.body, input.author, input.is_draft ?? false]
   );
   return rows[0] as Post;
 }

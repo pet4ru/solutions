@@ -11,7 +11,10 @@ export default async function PostPage({ params }: { params: { id: string } }) {
   return (
     <article className="card">
       <Link href="/">← К списку</Link>
-      <h1>{post.title}</h1>
+      <h1>
+        {post.title}
+        {post.is_draft && <span className="badge">черновик</span>}
+      </h1>
       <p className="muted">
         {post.author} · {new Date(post.created_at).toLocaleString('ru-RU')}
       </p>

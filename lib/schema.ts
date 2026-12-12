@@ -4,6 +4,8 @@ export const PostInput = z.object({
   title: z.string().trim().min(1, 'title is required').max(200),
   body: z.string().trim().min(1, 'body is required').max(10000),
   author: z.string().trim().min(1, 'author is required').max(100),
+  // Необязательное поле: старые клиенты и тесты продолжают работать.
+  is_draft: z.boolean().optional(),
 });
 
 export const MessageInput = z.object({

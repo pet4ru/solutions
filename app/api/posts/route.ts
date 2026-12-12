@@ -4,8 +4,10 @@ import { createPost, listPosts } from '@/lib/store';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
-  return NextResponse.json(await listPosts());
+export async function GET(request: Request) {
+  // ?drafts=1 — служебный режим для проверки черновиков; публичный список — без параметра.
+  const includeDrafts = new URL(request.url).searchParams.get('drafts') === '1';
+  return NextResponse.json(await listPosts(includeDrafts));
 }
 
 export async function POST(request: Request) {

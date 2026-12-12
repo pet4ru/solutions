@@ -3,6 +3,7 @@ export interface Post {
   title: string;
   body: string;
   author: string;
+  is_draft: boolean;
   created_at: string;
 }
 

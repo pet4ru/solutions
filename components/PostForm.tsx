@@ -1,13 +1,16 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import type { Post } from '@/lib/types';
 
-const empty = { title: '', body: '', author: '' };
+const empty = { title: '', body: '', author: '', is_draft: false };
 
 export function PostForm() {
   const router = useRouter();
   const [form, setForm] = useState(empty);
+  const [created, setCreated] = useState<Post | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -25,7 +28,9 @@ export function PostForm() {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(data.error ?? `HTTP ${res.status}`);
       }
+      const post = (await res.json()) as Post;
       setForm(empty);
+      setCreated(post);
       router.refresh();
     } catch (e) {
       setError((e as Error).message);
@@ -38,6 +43,12 @@ export function PostForm() {
     <form className="card" onSubmit={submit}>
       <h2>Новый пост</h2>
       {error && <p className="error">Ошибка: {error}</p>}
+      {created && (
+        <p className="muted">
+          {created.is_draft ? 'Черновик сохранён' : 'Пост создан'}:{' '}
+          <Link href={`/posts/${created.id}`}>открыть</Link>
+        </p>
+      )}
       <input
         placeholder="Заголовок"
         value={form.title}
@@ -54,6 +65,16 @@ export function PostForm() {
         value={form.author}
         onChange={(e) => setForm({ ...form, author: e.target.value })}
       />
+      <p className="muted">
+        <label>
+          <input
+            type="checkbox"
+            checked={form.is_draft}
+            onChange={(e) => setForm({ ...form, is_draft: e.target.checked })}
+          />{' '}
+          черновик
+        </label>
+      </p>
       <button type="submit" disabled={busy}>
         {busy ? 'Отправка…' : 'Опубликовать'}
       </button>

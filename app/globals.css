@@ -54,6 +54,13 @@ textarea {
   border-radius: 6px;
 }
 
+input[type='checkbox'] {
+  display: inline-block;
+  width: auto;
+  margin: 0 6px 0 0;
+  vertical-align: middle;
+}
+
 button {
   padding: 8px 16px;
   border: none;
@@ -75,6 +82,18 @@ button:disabled {
 
 .muted {
   color: #616e7c;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: middle;
 }
 
 .error {
