@@ -1,14 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { ensureDb, pool } from './db';
+import { postOrderBy, type PostSort } from './sort';
 import type { Message, Post } from './types';
 
 const POST_COLUMNS = 'id, title, body, author, created_at';
 const MESSAGE_COLUMNS = 'id, author, text, created_at';
 
-export async function listPosts(): Promise<Post[]> {
+export async function listPosts(sort: PostSort = 'date'): Promise<Post[]> {
   await ensureDb();
   const { rows } = await pool.query(
-    `SELECT ${POST_COLUMNS} FROM posts ORDER BY created_at DESC`
+    `SELECT ${POST_COLUMNS} FROM posts ORDER BY ${postOrderBy(sort)}`
   );
   return rows as Post[];
 }
