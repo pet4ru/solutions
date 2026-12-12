@@ -3,7 +3,9 @@ import { ensureDb, pool } from './db';
 import type { Message, Post } from './types';
 
 const POST_COLUMNS = 'id, title, body, author, created_at';
-const MESSAGE_COLUMNS = 'id, author, text, created_at';
+const MESSAGE_COLUMNS = 'id, author, text, created_at, deleted';
+
+export type DeleteMessageResult = 'deleted' | 'not_found' | 'forbidden';
 
 export async function listPosts(): Promise<Post[]> {
   await ensureDb();
@@ -46,7 +48,9 @@ export async function deletePost(id: string): Promise<boolean> {
 export async function listMessages(limit = 50): Promise<Message[]> {
   await ensureDb();
   const { rows } = await pool.query(
-    `SELECT ${MESSAGE_COLUMNS} FROM messages ORDER BY created_at DESC LIMIT $1`,
+    `SELECT ${MESSAGE_COLUMNS} FROM messages
+     WHERE deleted = false
+     ORDER BY created_at DESC LIMIT $1`,
     [limit]
   );
   return (rows as Message[]).reverse();
@@ -64,4 +68,22 @@ export async function createMessage(input: {
     [randomUUID(), input.author, input.text]
   );
   return rows[0] as Message;
+}
+
+/**
+ * Soft-delete: помечаем deleted = true, строку не удаляем.
+ * Удалять можно только своё сообщение — авторство сверяем до UPDATE, условие продублировано в WHERE.
+ */
+export async function softDeleteMessage(id: string, author: string): Promise<DeleteMessageResult> {
+  await ensureDb();
+  const { rows } = await pool.query('SELECT author FROM messages WHERE id = $1', [id]);
+  const row = rows[0] as { author: string } | undefined;
+  if (!row) return 'not_found';
+  if (row.author !== author) return 'forbidden';
+
+  const { rowCount } = await pool.query(
+    'UPDATE messages SET deleted = true WHERE id = $1 AND author = $2 AND deleted = false',
+    [id, author]
+  );
+  return (rowCount ?? 0) > 0 ? 'deleted' : 'not_found';
 }

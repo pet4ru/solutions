@@ -11,5 +11,11 @@ export const MessageInput = z.object({
   text: z.string().trim().min(1, 'text is required').max(2000),
 });
 
+/** Автор, от имени которого пришёл запрос на удаление: чужое удалять нельзя. */
+export const MessageDeleteInput = z.object({
+  author: z.string().trim().min(1, 'author is required').max(50),
+});
+
 export type PostInputType = z.infer<typeof PostInput>;
 export type MessageInputType = z.infer<typeof MessageInput>;
+export type MessageDeleteInputType = z.infer<typeof MessageDeleteInput>;

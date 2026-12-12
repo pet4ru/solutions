@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { Message } from '@/lib/types';
+import type { ChatEvent, Message } from '@/lib/types';
 
 export function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -9,6 +9,7 @@ export function Chat() {
   const [author, setAuthor] = useState('');
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -16,11 +17,11 @@ export function Chat() {
     source.onopen = () => setStatus('online');
     source.onerror = () => setStatus('offline');
     source.onmessage = (event) => {
-      const data = JSON.parse(event.data) as
-        | { type: 'ready' }
-        | { type: 'message' } & Message;
+      const data = JSON.parse(event.data) as ChatEvent | { type: 'ready' };
       if (data.type === 'message') {
-        setMessages((prev) => [...prev, data as Message]);
+        setMessages((prev) => [...prev, data]);
+      } else if (data.type === 'deleted') {
+        setMessages((prev) => prev.filter((message) => message.id !== data.id));
       }
     };
     return () => source.close();
@@ -29,6 +30,35 @@ export function Chat() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  const me = author.trim();
+
+  function canDelete(message: Message): boolean {
+    return me.length > 0 && message.author === me;
+  }
+
+  async function remove(message: Message): Promise<void> {
+    setError(null);
+    setDeleting(message.id);
+    try {
+      const res = await fetch(`/api/chat/${message.id}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ author: message.author }),
+      });
+      if (res.status === 204) {
+        // SSE тоже пришлёт deleted — фильтр идемпотентен.
+        setMessages((prev) => prev.filter((item) => item.id !== message.id));
+        return;
+      }
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      setError(data.error ?? `HTTP ${res.status}`);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setDeleting(null);
+    }
+  }
 
   async function send(event: React.FormEvent) {
     event.preventDefault();
@@ -59,8 +89,22 @@ export function Chat() {
         {messages.length === 0 && <p className="muted">Сообщений пока нет.</p>}
         {messages.map((message) => (
           <div key={message.id} className="chat-message">
-            <strong>{message.author}</strong>{' '}
-            <span className="muted">{new Date(message.created_at).toLocaleTimeString('ru-RU')}</span>
+            <div className="chat-message-head">
+              <strong>{message.author}</strong>
+              <span className="muted">
+                {new Date(message.created_at).toLocaleTimeString('ru-RU')}
+              </span>
+              {canDelete(message) && (
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => remove(message)}
+                  disabled={deleting === message.id}
+                >
+                  {deleting === message.id ? 'удаляем…' : 'удалить'}
+                </button>
+              )}
+            </div>
             <p>{message.text}</p>
           </div>
         ))}

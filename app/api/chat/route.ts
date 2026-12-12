@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { publish } from '@/lib/hub';
+import { publishMessage } from '@/lib/hub';
 import { parseMessage } from '@/lib/message-input';
 import { createMessage, listMessages } from '@/lib/store';
 
@@ -17,6 +17,6 @@ export async function POST(request: Request) {
   }
 
   const message = await createMessage(parsed.value);
-  publish(message);
+  publishMessage(message);
   return NextResponse.json(message, { status: 201 });
 }

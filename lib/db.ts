@@ -22,6 +22,8 @@ async function init(): Promise<void> {
       text       TEXT NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    ALTER TABLE messages
+      ADD COLUMN IF NOT EXISTS deleted BOOLEAN NOT NULL DEFAULT false;
   `);
 }
 

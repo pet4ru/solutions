@@ -11,7 +11,14 @@ export interface Message {
   author: string;
   text: string;
   created_at: string;
+  /** Soft-delete: строка остаётся в БД, но в историю и в UI не попадает. */
+  deleted: boolean;
 }
+
+/** События, которые hub рассылает подписчикам SSE. */
+export type ChatEvent =
+  | ({ type: 'message' } & Message)
+  | { type: 'deleted'; id: string };
 
 export interface Db {
   posts: Post[];

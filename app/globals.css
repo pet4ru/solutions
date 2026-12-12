@@ -98,6 +98,32 @@ button:disabled {
   padding: 6px 0;
 }
 
+.chat-message-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.chat-message-head .muted {
+  flex: 1;
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #b91c1c;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-button:disabled {
+  background: none;
+  color: #9aa5b1;
+  cursor: not-allowed;
+}
+
 .chat-form {
   display: grid;
   grid-template-columns: 180px 1fr auto;
