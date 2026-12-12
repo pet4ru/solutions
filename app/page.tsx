@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ImportPostsForm } from '@/components/ImportPostsForm';
 import { PostForm } from '@/components/PostForm';
 import { listPosts } from '@/lib/store';
 
@@ -11,6 +12,7 @@ export default async function HomePage() {
     <section>
       <h1>Блог</h1>
       <PostForm />
+      <ImportPostsForm />
 
       {posts.length === 0 ? (
         <p className="muted">Постов пока нет — создайте первый.</p>

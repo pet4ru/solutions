@@ -37,6 +37,33 @@ export async function createPost(input: {
   return rows[0] as Post;
 }
 
+/**
+ * Пакетная вставка постов одним INSERT: атомарно (без частично применённой пачки)
+ * и с параметризованным SQL. Порядок строк в RETURNING не гарантирован.
+ */
+export async function importPosts(
+  inputs: ReadonlyArray<{ title: string; body: string; author: string }>
+): Promise<Post[]> {
+  if (inputs.length === 0) return [];
+  await ensureDb();
+
+  const values: string[] = [];
+  const params: string[] = [];
+  inputs.forEach((input, index) => {
+    const base = index * 4;
+    values.push(`($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4})`);
+    params.push(randomUUID(), input.title, input.body, input.author);
+  });
+
+  const { rows } = await pool.query(
+    `INSERT INTO posts (id, title, body, author)
+     VALUES ${values.join(', ')}
+     RETURNING ${POST_COLUMNS}`,
+    params
+  );
+  return rows as Post[];
+}
+
 export async function deletePost(id: string): Promise<boolean> {
   await ensureDb();
   const { rowCount } = await pool.query('DELETE FROM posts WHERE id = $1', [id]);
