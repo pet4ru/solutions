@@ -16,6 +16,7 @@ export default async function PostPage({ params }: { params: { id: string } }) {
         {post.author} · {new Date(post.created_at).toLocaleString('ru-RU')}
       </p>
       <p>{post.body}</p>
+      <Link href={`/posts/${post.id}/edit`}>Редактировать</Link>
     </article>
   );
 }

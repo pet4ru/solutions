@@ -103,3 +103,16 @@ button:disabled {
   grid-template-columns: 180px 1fr auto;
   gap: 8px;
 }
+
+/* Ряд кнопок формы (сохранить / отмена). */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.actions a {
+  color: #2563eb;
+  text-decoration: none;
+}
