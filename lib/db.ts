@@ -14,8 +14,10 @@ async function init(): Promise<void> {
       title      TEXT NOT NULL,
       body       TEXT NOT NULL,
       author     TEXT NOT NULL,
+      likes      INTEGER NOT NULL DEFAULT 0,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    ALTER TABLE posts ADD COLUMN IF NOT EXISTS likes INTEGER NOT NULL DEFAULT 0;
     CREATE TABLE IF NOT EXISTS messages (
       id         TEXT PRIMARY KEY,
       author     TEXT NOT NULL,

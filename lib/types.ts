@@ -3,6 +3,7 @@ export interface Post {
   title: string;
   body: string;
   author: string;
+  likes: number;
   created_at: string;
 }
 

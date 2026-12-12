@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { ensureDb, pool } from './db';
 import type { Message, Post } from './types';
 
-const POST_COLUMNS = 'id, title, body, author, created_at';
+const POST_COLUMNS = 'id, title, body, author, likes, created_at';
 const MESSAGE_COLUMNS = 'id, author, text, created_at';
 
 export async function listPosts(): Promise<Post[]> {
@@ -41,6 +41,16 @@ export async function deletePost(id: string): Promise<boolean> {
   await ensureDb();
   const { rowCount } = await pool.query('DELETE FROM posts WHERE id = $1', [id]);
   return (rowCount ?? 0) > 0;
+}
+
+/** Атомарно увеличивает счётчик лайков; null — пост не найден. */
+export async function incrementLikes(id: string): Promise<number | null> {
+  await ensureDb();
+  const { rows } = await pool.query<{ likes: number }>(
+    'UPDATE posts SET likes = likes + 1 WHERE id = $1 RETURNING likes',
+    [id]
+  );
+  return rows[0]?.likes ?? null;
 }
 
 export async function listMessages(limit = 50): Promise<Message[]> {
