@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-const empty = { title: '', body: '', author: '' };
+const empty = { title: '', body: '', author: '', tags: '' };
 
 export function PostForm() {
   const router = useRouter();
@@ -53,6 +53,11 @@ export function PostForm() {
         placeholder="Автор"
         value={form.author}
         onChange={(e) => setForm({ ...form, author: e.target.value })}
+      />
+      <input
+        placeholder="Теги через запятую (необязательно)"
+        value={form.tags}
+        onChange={(e) => setForm({ ...form, tags: e.target.value })}
       />
       <button type="submit" disabled={busy}>
         {busy ? 'Отправка…' : 'Опубликовать'}

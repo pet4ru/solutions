@@ -23,6 +23,11 @@ async function init(): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
   `);
+
+  // Миграция для уже существующих баз: колонка tags появляется отдельно.
+  await pool.query(`
+    ALTER TABLE posts ADD COLUMN IF NOT EXISTS tags TEXT[] NOT NULL DEFAULT '{}';
+  `);
 }
 
 /** Схема создаётся лениво: первый запрос инициализирует таблицы. */

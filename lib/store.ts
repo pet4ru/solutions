@@ -2,13 +2,26 @@ import { randomUUID } from 'node:crypto';
 import { ensureDb, pool } from './db';
 import type { Message, Post } from './types';
 
-const POST_COLUMNS = 'id, title, body, author, created_at';
+const POST_COLUMNS = 'id, title, body, author, tags, created_at';
 const MESSAGE_COLUMNS = 'id, author, text, created_at';
 
-export async function listPosts(): Promise<Post[]> {
+/** Список постов. Непустой tag — только посты с этим тегом. */
+export async function listPosts(tag = ''): Promise<Post[]> {
   await ensureDb();
+  const filter = tag.trim();
+
+  if (!filter) {
+    const { rows } = await pool.query(
+      `SELECT ${POST_COLUMNS} FROM posts ORDER BY created_at DESC`
+    );
+    return rows as Post[];
+  }
+
   const { rows } = await pool.query(
-    `SELECT ${POST_COLUMNS} FROM posts ORDER BY created_at DESC`
+    `SELECT ${POST_COLUMNS} FROM posts
+      WHERE $1 = ANY(tags)
+      ORDER BY created_at DESC`,
+    [filter]
   );
   return rows as Post[];
 }
@@ -26,13 +39,14 @@ export async function createPost(input: {
   title: string;
   body: string;
   author: string;
+  tags?: string[];
 }): Promise<Post> {
   await ensureDb();
   const { rows } = await pool.query(
-    `INSERT INTO posts (id, title, body, author)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO posts (id, title, body, author, tags)
+     VALUES ($1, $2, $3, $4, $5)
      RETURNING ${POST_COLUMNS}`,
-    [randomUUID(), input.title, input.body, input.author]
+    [randomUUID(), input.title, input.body, input.author, input.tags ?? []]
   );
   return rows[0] as Post;
 }
