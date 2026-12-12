@@ -11,5 +11,11 @@ export const MessageInput = z.object({
   text: z.string().trim().min(1, 'text is required').max(2000),
 });
 
+/** Query-параметры списка постов: ?q= — поиск по title/body. */
+export const PostListQuery = z.object({
+  q: z.string().trim().max(200, 'q must be at most 200 characters').optional().default(''),
+});
+
 export type PostInputType = z.infer<typeof PostInput>;
 export type MessageInputType = z.infer<typeof MessageInput>;
+export type PostListQueryType = z.infer<typeof PostListQuery>;

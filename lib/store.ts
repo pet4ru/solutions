@@ -1,14 +1,28 @@
 import { randomUUID } from 'node:crypto';
 import { ensureDb, pool } from './db';
+import { likePattern } from './search';
 import type { Message, Post } from './types';
 
 const POST_COLUMNS = 'id, title, body, author, created_at';
 const MESSAGE_COLUMNS = 'id, author, text, created_at';
 
-export async function listPosts(): Promise<Post[]> {
+/** Список постов. Непустой q — поиск ILIKE по заголовку и тексту. */
+export async function listPosts(q = ''): Promise<Post[]> {
   await ensureDb();
+  const pattern = likePattern(q);
+
+  if (!pattern) {
+    const { rows } = await pool.query(
+      `SELECT ${POST_COLUMNS} FROM posts ORDER BY created_at DESC`
+    );
+    return rows as Post[];
+  }
+
   const { rows } = await pool.query(
-    `SELECT ${POST_COLUMNS} FROM posts ORDER BY created_at DESC`
+    `SELECT ${POST_COLUMNS} FROM posts
+     WHERE title ILIKE $1 ESCAPE '\\' OR body ILIKE $1 ESCAPE '\\'
+     ORDER BY created_at DESC`,
+    [pattern]
   );
   return rows as Post[];
 }

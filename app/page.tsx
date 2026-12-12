@@ -1,19 +1,35 @@
 import Link from 'next/link';
 import { PostForm } from '@/components/PostForm';
+import { PostSearch } from '@/components/PostSearch';
 import { listPosts } from '@/lib/store';
 
 export const dynamic = 'force-dynamic';
 
-export default async function HomePage() {
-  const posts = await listPosts();
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: { q?: string };
+}) {
+  const q = typeof searchParams.q === 'string' ? searchParams.q.trim() : '';
+  const posts = await listPosts(q);
 
   return (
     <section>
       <h1>Блог</h1>
+      <PostSearch initialQuery={q} />
+      {q !== '' && (
+        <p className="muted">
+          По запросу «{q}» найдено: {posts.length}
+        </p>
+      )}
       <PostForm />
 
       {posts.length === 0 ? (
-        <p className="muted">Постов пока нет — создайте первый.</p>
+        <p className="muted">
+          {q !== ''
+            ? 'Ничего не найдено — попробуйте другой запрос.'
+            : 'Постов пока нет — создайте первый.'}
+        </p>
       ) : (
         <ul className="posts">
           {posts.map((post) => (
