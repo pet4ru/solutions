@@ -3,9 +3,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Message } from '@/lib/types';
 
+type StreamEvent =
+  | { type: 'ready' }
+  | { type: 'presence'; online: number }
+  | ({ type: 'message' } & Message);
+
 export function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [status, setStatus] = useState<'connecting' | 'online' | 'offline'>('connecting');
+  const [online, setOnline] = useState<number | null>(null);
   const [author, setAuthor] = useState('');
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -16,11 +22,11 @@ export function Chat() {
     source.onopen = () => setStatus('online');
     source.onerror = () => setStatus('offline');
     source.onmessage = (event) => {
-      const data = JSON.parse(event.data) as
-        | { type: 'ready' }
-        | { type: 'message' } & Message;
-      if (data.type === 'message') {
-        setMessages((prev) => [...prev, data as Message]);
+      const data = JSON.parse(event.data) as StreamEvent;
+      if (data.type === 'presence') {
+        setOnline(data.online);
+      } else if (data.type === 'message') {
+        setMessages((prev) => [...prev, data]);
       }
     };
     return () => source.close();
@@ -53,6 +59,7 @@ export function Chat() {
       <p className="muted">
         {status === 'online' ? 'онлайн' : status === 'connecting' ? 'подключение…' : 'нет соединения'}
       </p>
+      <p className="muted">онлайн: {online ?? '—'}</p>
       {error && <p className="error">Ошибка: {error}</p>}
 
       <div className="chat">
