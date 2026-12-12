@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { ensureDb, pool } from './db';
-import type { Message, Post } from './types';
+import type { Pagination } from './pagination';
+import type { Message, PaginatedPosts, Post } from './types';
 
 const POST_COLUMNS = 'id, title, body, author, created_at';
 const MESSAGE_COLUMNS = 'id, author, text, created_at';
@@ -11,6 +12,25 @@ export async function listPosts(): Promise<Post[]> {
     `SELECT ${POST_COLUMNS} FROM posts ORDER BY created_at DESC`
   );
   return rows as Post[];
+}
+
+/** Одна страница постов + общее количество (для кнопок «назад/вперёд»). */
+export async function listPostsPage(page: Pagination): Promise<PaginatedPosts> {
+  await ensureDb();
+  const [counted, pageRows] = await Promise.all([
+    pool.query('SELECT count(*)::int AS total FROM posts'),
+    pool.query(
+      `SELECT ${POST_COLUMNS} FROM posts ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+      [page.limit, page.offset]
+    ),
+  ]);
+
+  return {
+    items: pageRows.rows as Post[],
+    total: Number(counted.rows[0]?.total ?? 0),
+    limit: page.limit,
+    offset: page.offset,
+  };
 }
 
 export async function getPost(id: string): Promise<Post | undefined> {

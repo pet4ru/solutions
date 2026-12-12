@@ -103,3 +103,25 @@ button:disabled {
   grid-template-columns: 180px 1fr auto;
   gap: 8px;
 }
+
+/* Ссылка, оформленная как кнопка (пагинация). */
+.button {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  text-decoration: none;
+}
+
+.button[aria-disabled='true'] {
+  background: #9aa5b1;
+  pointer-events: none;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
