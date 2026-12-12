@@ -13,6 +13,11 @@ export interface Message {
   created_at: string;
 }
 
+/** События, которые hub рассылает подписчикам SSE. */
+export type ChatEvent =
+  | ({ type: 'message' } & Message)
+  | { type: 'typing'; author: string; client_id: string };
+
 export interface Db {
   posts: Post[];
   messages: Message[];

@@ -11,5 +11,12 @@ export const MessageInput = z.object({
   text: z.string().trim().min(1, 'text is required').max(2000),
 });
 
+/** Событие «печатает…»: в БД не пишется, живёт только в hub. */
+export const TypingInput = z.object({
+  author: z.string().trim().min(1, 'author is required').max(50),
+  client_id: z.string().trim().min(1, 'client_id is required').max(64),
+});
+
 export type PostInputType = z.infer<typeof PostInput>;
 export type MessageInputType = z.infer<typeof MessageInput>;
+export type TypingInputType = z.infer<typeof TypingInput>;
